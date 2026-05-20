@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌱 Mi Granja Inteligente — Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f0fdf4;
+    --card: #ffffff;
+    --border: #d1fae5;
+    --text: #1a2e1a;
+    --muted: #6b7280;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --green-dark: #14532d;
+    --amber: #d97706;
+    --amber-light: #fef3c7;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --font: 'Nunito', sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #14532d 0%, #166534 40%, #15803d 100%);
+    padding: 40px 24px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.05) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.05) 0%, transparent 40%);
+  }
+  .hero-emoji { font-size: 56px; display: block; margin-bottom: 12px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .hero h1 { font-size: 32px; font-weight: 900; color: #fff; margin-bottom: 6px; position: relative; }
+  .hero h1 span { color: #86efac; }
+  .hero p { font-size: 15px; color: #bbf7d0; font-weight: 600; position: relative; }
+
+  /* GLOBAL PROGRESS */
+  .progress-section {
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    padding: 20px 24px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-label { font-size: 13px; font-weight: 800; color: var(--green-dark); text-transform: uppercase; letter-spacing: 0.05em; }
+  .progress-pct { font-size: 22px; font-weight: 900; color: var(--green); }
+  .progress-bar-bg { background: #e5e7eb; border-radius: 99px; height: 14px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #16a34a, #86efac);
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    position: relative;
+  }
+  .progress-bar-fill::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+  .progress-counts { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+  .progress-phase-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px;
+    border: 2px solid; cursor: pointer; transition: all .2s;
+  }
+  .progress-phase-pill:hover { transform: translateY(-1px); }
+
+  /* CONFETTI */
+  .confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+  .confetti-piece {
+    position: absolute; width: 10px; height: 10px; border-radius: 2px;
+    animation: confetti-fall 1.5s ease-in forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* WRAP */
+  .wrap { max-width: 800px; margin: 0 auto; padding: 24px 16px; }
+
+  /* PHASE */
+  .phase { margin-bottom: 28px; border-radius: 20px; overflow: hidden; border: 2px solid; }
+  .phase-header {
+    padding: 18px 22px; display: flex; align-items: center; gap: 14px; cursor: pointer;
+    user-select: none; transition: filter .2s;
+  }
+  .phase-header:hover { filter: brightness(0.96); }
+  .phase-emoji { font-size: 28px; flex-shrink: 0; }
+  .phase-title-wrap { flex: 1; }
+  .phase-title { font-size: 18px; font-weight: 900; }
+  .phase-subtitle { font-size: 12px; font-weight: 600; opacity: 0.7; margin-top: 2px; }
+  .phase-badge {
+    font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 99px;
+    background: rgba(255,255,255,0.35); white-space: nowrap;
+  }
+  .phase-chevron { font-size: 18px; transition: transform .3s; flex-shrink: 0; }
+  .phase.open .phase-chevron { transform: rotate(180deg); }
+  .phase-body { display: none; padding: 0 16px 16px; }
+  .phase.open .phase-body { display: block; }
+
+  /* PHASE COLORS */
+  .phase-1 { border-color: #93c5fd; }
+  .phase-1 .phase-header { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e3a8a; }
+  .phase-2 { border-color: #fcd34d; }
+  .phase-2 .phase-header { background: linear-gradient(135deg, #fef9c3, #fde68a); color: #78350f; }
+  .phase-3 { border-color: #86efac; }
+  .phase-3 .phase-header { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #14532d; }
+  .phase-4 { border-color: #d8b4fe; }
+  .phase-4 .phase-header { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); color: #4c1d95; }
+
+  /* PHASE COMPLETE BANNER */
+  .phase-complete-banner {
+    display: none; align-items: center; gap: 10px;
+    background: var(--green-light); border: 2px solid #86efac;
+    border-radius: 12px; padding: 10px 16px;
+    font-size: 14px; font-weight: 800; color: var(--green-dark);
+    margin-bottom: 12px; animation: pop-in .4s cubic-bezier(.4,0,.2,1);
+  }
+  .phase-complete-banner.visible { display: flex; }
+  @keyframes pop-in { 0%{transform:scale(0.8);opacity:0} 100%{transform:scale(1);opacity:1} }
+
+  /* ITEM */
+  .item { border-radius: 14px; margin-bottom: 8px; border: 2px solid #e5e7eb; background: #fff; overflow: hidden; transition: border-color .2s; }
+  .item:hover { border-color: #d1d5db; }
+  .item.done { border-color: #86efac; background: #f0fdf4; }
+  .item-header {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+    cursor: pointer; user-select: none;
+  }
+  .item-check-wrap { flex-shrink: 0; padding-top: 2px; }
+  .item-check {
+    width: 24px; height: 24px; border-radius: 8px; border: 2.5px solid #d1d5db;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; background: #fff; cursor: pointer; flex-shrink: 0;
+  }
+  .item.done .item-check { background: var(--green); border-color: var(--green); }
+  .item-check svg { display: none; }
+  .item.done .item-check svg { display: block; }
+  .item-label-wrap { flex: 1; }
+  .item-label { font-size: 14px; font-weight: 700; line-height: 1.4; }
+  .item.done .item-label { color: var(--green-dark); }
+  .item-code { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 3px; font-family: monospace; background: #f3f4f6; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+  .item-toggle-btn {
+    font-size: 11px; font-weight: 800; color: var(--muted); background: #f3f4f6;
+    border: none; border-radius: 8px; padding: 4px 10px; cursor: pointer;
+    white-space: nowrap; flex-shrink: 0; margin-top: 2px; transition: all .2s;
+    align-self: flex-start;
+  }
+  .item-toggle-btn:hover { background: #e5e7eb; color: var(--text); }
+  .item.open .item-toggle-btn { background: #dbeafe; color: var(--blue); }
+
+  /* DETAIL */
+  .item-detail {
+    display: none; padding: 0 16px 14px 52px;
+    font-size: 13px; color: #374151; line-height: 1.6;
+  }
+  .item.open .item-detail { display: block; }
+  .item-detail p { margin-bottom: 8px; }
+  .item-detail p:last-child { margin-bottom: 0; }
+  .item-detail ul { padding-left: 18px; margin-bottom: 8px; }
+  .item-detail ul li { margin-bottom: 4px; }
+  .item-detail .tip {
+    background: #fef9c3; border: 1.5px solid #fde68a; border-radius: 10px;
+    padding: 8px 12px; font-size: 12px; font-weight: 700; color: #78350f;
+    display: flex; gap: 8px; align-items: flex-start; margin-top: 8px;
+  }
+  .item-detail .warn {
+    background: #fee2e2; border: 1.5px solid #fca5a5; border-radius: 10px;
+    padding: 8px 12px; font-size: 12px; font-weight: 700; color: #7f1d1d;
+    display: flex; gap: 8px; align-items: flex-start; margin-top: 8px;
+  }
+  .item-detail .info {
+    background: #dbeafe; border: 1.5px solid #93c5fd; border-radius: 10px;
+    padding: 8px 12px; font-size: 12px; font-weight: 700; color: #1e3a8a;
+    display: flex; gap: 8px; align-items: flex-start; margin-top: 8px;
+  }
+  .item-detail code {
+    background: #1e293b; color: #86efac; padding: 2px 7px; border-radius: 5px;
+    font-size: 12px; font-family: monospace;
+  }
+
+  /* SUBPHASE */
+  .subphase-title {
+    font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin: 16px 0 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .subphase-title::after { content:''; flex:1; height:1px; background:#e5e7eb; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #14532d; color: #fff; font-family: var(--font); font-size: 15px; font-weight: 800;
+    padding: 14px 24px; border-radius: 99px; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    z-index: 9998; transition: transform .4s cubic-bezier(.4,0,.2,1);
+    white-space: nowrap; display: flex; align-items: center; gap: 8px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* RESET BTN */
+  .reset-btn {
+    display: block; margin: 32px auto 0; background: none; border: 2px solid #e5e7eb;
+    color: var(--muted); font-family: var(--font); font-size: 13px; font-weight: 700;
+    padding: 8px 20px; border-radius: 99px; cursor: pointer; transition: all .2s;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* PIN progress */
+  .pin-table { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+  .pin-table th { text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); padding:4px 8px; border-bottom:2px solid #e5e7eb; }
+  .pin-table td { padding:4px 8px; border-bottom:1px solid #f3f4f6; }
+  .pin-table tr:last-child td { border-bottom:none; }
+  .pin { font-weight:800; color:var(--green-dark); font-family:monospace; }
+</style>
+</head>
+<body>
+
+<div class="confetti-container" id="confetti"></div>
+
+<div class="toast" id="toast"></div>
+
+<header class="hero">
+  <span class="hero-emoji">🌱</span>
+  <h1>Mi <span>Granja</span> Inteligente</h1>
+  <p>Kit ESP32 Smart Farm KS0567 — ¡Vamos paso a paso!</p>
+</header>
+
+<div class="progress-section">
+  <div class="progress-top">
+    <span class="progress-label">Progreso total</span>
+    <span class="progress-pct" id="pct">0%</span>
+  </div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="bar" style="width:0%"></div>
+  </div>
+  <div class="progress-counts" id="phase-pills"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- ═══════════════════════════════════════════════
+       FASE 1 — CONFIGURAR EL ORDENADOR
+  ════════════════════════════════════════════════ -->
+  <div class="phase phase-1" id="phase-1">
+    <div class="phase-header" onclick="togglePhase('phase-1')">
+      <span class="phase-emoji">💻</span>
+      <div class="phase-title-wrap">
+        <div class="phase-title">Fase 1 — Configurar el ordenador</div>
+        <div class="phase-subtitle">Prepara el entorno Arduino antes de conectar nada</div>
+      </div>
+      <span class="phase-badge" id="badge-phase-1">0/8</span>
+      <span class="phase-chevron">▼</span>
+    </div>
+    <div class="phase-body">
+      <div class="phase-complete-banner" id="complete-phase-1">🎉 ¡Fase 1 completada! El ordenador está listo para programar.</div>
+
+      <!-- item -->
+      <div class="item" id="item-1-1">
+        <div class="item-header">
+          <div class="item-check-wrap">
+            <div class="item-check" onclick="toggleItem('item-1-1',event)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="item-label-wrap">
+            <div class="item-label">Descargar Arduino IDE 2.x</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-1-1',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Entra en <strong>arduino.cc/en/software</strong> desde el navegador.</p>
+          <p>Elige la versión para tu sistema operativo (Windows, Mac o Linux) y descarga el instalador.</p>
+          <div class="info">ℹ️ Elige la opción <strong>"Windows Win 10 and newer, 64 bits"</strong> para instalarlo automáticamente con todo lo necesario.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-1-2">
+        <div class="item-header">
+          <div class="item-check-wrap">
+            <div class="item-check" onclick="toggleItem('item-1-2',event)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="item-label-wrap">
+            <div class="item-label">Instalar Arduino IDE</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-1-2',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Ejecuta el archivo .exe descargado. Acepta la licencia, elige las opciones de instalación y haz clic en Instalar.</p>
+          <p>Al terminar haz clic en <strong>Finish</strong> para abrir el Arduino IDE.</p>
+        </div>
+      </div>
+
+      <div class="item" id="item-1-3">
+        <div class="item-header">
+          <div class="item-check-wrap">
+            <div class="item-check" onclick="toggleItem('item-1-3',event)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="item-label-wrap">
+            <div class="item-label">Instalar el driver CH340</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-1-3',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>El driver CH340 permite que el ordenador "hable" con la placa ESP32 a través del cable USB.</p>
+          <p>Busca el archivo en la carpeta <code>Driver/</code> del paquete del tutorial y ejecútalo.</p>
+          <div class="tip">💡 Si al conectar la placa aparece automáticamente en el Administrador de dispositivos como "USB-SERIAL CH340", el driver ya estaba instalado y puedes marcar esto como hecho.</div>
+          <div class="info">ℹ️ Si no aparece: Administrador de dispositivos → USB Serial → botón derecho → Actualizar controlador → Buscar en mi equipo → selecciona la carpeta del driver.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-1-4">
+        <div class="item-header">
+          <div class="item-check-wrap">
+            <div class="item-check" onclick="toggleItem('item-1-4',event)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="item-label-wrap">
+            <div class="item-label">Añadir la URL del paquete ESP32 en Preferencias</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-1-4',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>En Arduino IDE: <strong>Archivo → Preferencias</strong>.</p>
+          <p>En el campo <em>"URLs adicionales de gestor de tarjetas"</em> pega esta URL:</p>
+          <p><code>https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></p>
+          <p>Haz clic en OK.</p>
+        </div>
+      </div>
+
+      <div class="item" id="item-1-5">
+        <div class="item-header">
+          <div class="item-check-wrap">
+            <div class="item-check" onclick="toggleItem('item-1-5',event)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="item-label-wrap">
+            <div class="item-label">Instalar el paquete ESP32 versión 2.0.6</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-1-5',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Haz clic en el icono de <strong>Gestor de tarjetas</strong> (columna izquierda del IDE).</p>
+          <p>Busca <strong>"esp32"</strong> y localiza <em>"ESP32 by Espressif Systems"</em>.</p>
+          <p>Despliega el menú de versiones y selecciona exactamente la <strong>2.0.6</strong>. Haz clic en Instalar.</p>
+          <div class="warn">⚠️ ¡Muy importante! Usa solo la versión 2.0.6. Versiones más nuevas no funcionan bien con las librerías de este kit.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-1-6">
+        <div class="item-header">
+          <div class="item-check-wrap">
+            <div class="item-check" onclick="toggleItem('item-1-6',event)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="item-label-wrap">
+            <div class="item-label">Importar las librerías del kit</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-1-6',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Las librerías son como "piezas extra" que necesita el programa para controlar sensores y pantallas.</p>
+          <p>En Arduino IDE: <strong>Programa → Incluir librería → Añadir librería .ZIP</strong>.</p>
+          <p>Navega a la carpeta <code>Libraries/</code> del paquete del tutorial y añade uno por uno todos los archivos .zip que encuentres.</p>
+          <p>Las principales librerías son:</p>
+          <ul>
+            <li><code>ESP32_Servo</code> — para controlar el servo (la puerta)</li>
+            <li><code>DHT</code> — para el sensor de temperatura</li>
+            <li><code>LiquidCrystal_I2C</code> — para la pantalla LCD</li>
+          </ul>
+          <div class="tip">💡 Es posible que necesites reiniciar el Arduino IDE después de añadir las librerías.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-1-7">
+        <div class="item-header">
+          <div class="item-check-wrap">
+            <div class="item-check" onclick="toggleItem('item-1-7',event)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="item-label-wrap">
+            <div class="item-label">Seleccionar la placa: ESP32 Dev Module</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-1-7',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>En Arduino IDE: <strong>Herramientas → Placa → esp32 → ESP32 Dev Module</strong>.</p>
+          <p>Esto le dice al programa para qué tipo de placa está escribiendo el código.</p>
+        </div>
+      </div>
+
+      <div class="item" id="item-1-8">
+        <div class="item-header">
+          <div class="item-check-wrap">
+            <div class="item-check" onclick="toggleItem('item-1-8',event)">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="item-label-wrap">
+            <div class="item-label">Seleccionar el puerto COM correcto</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-1-8',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Conecta la placa ESP32 al ordenador con el cable USB-C.</p>
+          <p>En Arduino IDE: <strong>Herramientas → Puerto → COM-XX</strong> (elige el que tiene "CH340" en el nombre).</p>
+          <div class="tip">💡 Para verificar que todo funciona: abre el código <code>1.1Blink</code> y pulsa el botón de subir (▶). El LED de la placa debería parpadear. ¡Si parpadea, el ordenador está listo! 🎉</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       FASE 2 — MONTAJE FÍSICO
+  ════════════════════════════════════════════════ -->
+  <div class="phase phase-2" id="phase-2">
+    <div class="phase-header" onclick="togglePhase('phase-2')">
+      <span class="phase-emoji">🔧</span>
+      <div class="phase-title-wrap">
+        <div class="phase-title">Fase 2 — Montar la granja</div>
+        <div class="phase-subtitle">Ensamblaje físico paso a paso</div>
+      </div>
+      <span class="phase-badge" id="badge-phase-2">0/19</span>
+      <span class="phase-chevron">▼</span>
+    </div>
+    <div class="phase-body">
+      <div class="phase-complete-banner" id="complete-phase-2">🔧 ¡Fase 2 completada! La granja está montada. ¡Qué bien quedó!</div>
+
+      <div class="item" id="item-2-1">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-1',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 1 — Instalar la placa ESP32 y el módulo Relay</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-1',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Coloca la placa ESP32 Plus en su posición base y fíjala con tornillos M3.</p>
+          <p>Monta también el módulo Relay junto a ella.</p>
+          <div class="info">ℹ️ El módulo Relay se conecta al pin <strong>io25</strong> del ESP32 (cable amarillo → S).</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-2">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-2',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 2 — Soporte del portapilas y cabina de alimentación</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-2',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Instala el soporte del portapilas y la cabina donde vivirán los animales y su comida.</p>
+          <p>Conecta la placa ESP32 y el módulo Relay entre sí con los cables Dupont.</p>
+          <div class="warn">⚠️ Recuerda que el servo de la puerta debe estar previamente configurado a 180° antes de instalarlo.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-3">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-3',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 3 — Subestructura de la casa</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-3',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Ensambla la estructura base de madera que formará el suelo y los pilares de la casa.</p>
+          <div class="tip">💡 Fíjate en la dirección de instalación: la letra <strong>M</strong> debe quedar mirando hacia ti.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-4">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-4',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 4 — Puerta de la cabina de alimentación</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-4',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Instala la puerta acrílica y el servo que la controla. Retira la película protectora del acrílico para que se mueva mejor.</p>
+          <ul>
+            <li>Aprieta bien los tornillos del servo para que no se mueva</li>
+            <li>La puerta debe estar cerrada en su posición inicial</li>
+            <li>Una vez instalado el engranaje sobre el servo, <strong>no lo gires</strong></li>
+          </ul>
+          <div class="warn">⚠️ Si el servo se calienta mucho y la puerta no se mueve, apaga la corriente inmediatamente y revisa que la puerta no esté bloqueada.</div>
+          <div class="tip">💡 Puedes probar la puerta subiendo el código <code>6.1Servo</code>: la puerta debe abrirse y cerrarse lentamente.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-5">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-5',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 5 — Pantalla LCD y sensor DHT11</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-5',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Instala la pantalla LCD 1602 (la que muestra texto) y el sensor DHT11 (el azul que mide temperatura y humedad).</p>
+          <table class="pin-table">
+            <tr><th>Módulo</th><th>Pin</th><th>Cable</th></tr>
+            <tr><td>DHT11</td><td class="pin">io17</td><td>Amarillo → S</td></tr>
+            <tr><td>LCD SCL</td><td class="pin">SCL</td><td>Verde</td></tr>
+            <tr><td>LCD SDA</td><td class="pin">SDA</td><td>Azul</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-6">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-6',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 6 — Módulo ultrasónico</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-6',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>El módulo ultrasónico mide distancias con sonido, como un murciélago. Detecta cuándo un animal se acerca a la cabina.</p>
+          <table class="pin-table">
+            <tr><th>Pin módulo</th><th>Pin ESP32</th><th>Cable</th></tr>
+            <tr><td>TRIG</td><td class="pin">io12</td><td>Azul</td></tr>
+            <tr><td>ECHO</td><td class="pin">io13</td><td>Verde</td></tr>
+          </table>
+          <div class="info">ℹ️ Rango de detección en este kit: entre 3 y 8 cm.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-7">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-7',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 7 — Sensor PIR y módulo de botón</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-7',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>El sensor PIR detecta movimiento de personas o animales. El botón sirve para interactuar con la granja (por ejemplo, silenciar alarmas).</p>
+          <table class="pin-table">
+            <tr><th>Módulo</th><th>Pin ESP32</th></tr>
+            <tr><td>PIR Motion</td><td class="pin">io23</td></tr>
+            <tr><td>Botón</td><td class="pin">io5</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-8">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-8',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 8 — Paredes de la casa</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-8',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Ensambla las paredes de madera de la casa. En esta fase también se instalan el ventilador, el sensor de vapor (lluvia) y la fotorresistencia (luz).</p>
+          <table class="pin-table">
+            <tr><th>Módulo</th><th>Pin ESP32</th></tr>
+            <tr><td>Ventilador IN-</td><td class="pin">io18</td></tr>
+            <tr><td>Ventilador IN+</td><td class="pin">io19</td></tr>
+            <tr><td>Sensor vapor</td><td class="pin">io35</td></tr>
+            <tr><td>Fotorresistencia</td><td class="pin">io34</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-9">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-9',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 9 — Techo de la casa</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-9',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Coloca el techo y organiza bien los cables para que no queden enredados. ¡Una granja ordenada funciona mejor!</p>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-10">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-10',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 10 — Unir casa y base</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-10',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Une la estructura de la casa con la base. Organiza todos los cables que salen de la casa hacia la placa ESP32.</p>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-11">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-11',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 11 — Cableado completo de la casa</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-11',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Conecta todos los módulos a la placa ESP32. Este paso es como el sistema nervioso de la granja.</p>
+          <div class="tip">💡 Regla de los cables: <strong>Rojo = V (voltaje)</strong> · <strong>Negro = G (tierra)</strong> · <strong>Amarillo = S (señal)</strong> · <strong>Azul = SDA/TRIG</strong> · <strong>Verde = SCL/ECHO/IN-</strong></div>
+          <table class="pin-table">
+            <tr><th>Módulo</th><th>Pin ESP32</th></tr>
+            <tr><td>LED blanco</td><td class="pin">io27</td></tr>
+            <tr><td>Buzzer</td><td class="pin">io16</td></tr>
+            <tr><td>Servo</td><td class="pin">io26</td></tr>
+            <tr><td>Bomba de agua</td><td class="pin">io25 (relay)</td></tr>
+            <tr><td>Nivel de agua</td><td class="pin">io33</td></tr>
+            <tr><td>Hum. suelo</td><td class="pin">io32</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-12">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-12',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 12 — Casa y cimentación</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-12',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail"><p>Fija la casa sobre su cimentación base de forma segura.</p></div>
+      </div>
+
+      <div class="item" id="item-2-13">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-13',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 13 — Depósitos de plástico</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-13',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Instala los dos depósitos (cajas de plástico transparente) que harán de estanque y depósito de riego.</p>
+          <div class="warn">⚠️ Nunca dejes que el agua se derrame fuera de los depósitos. ¡El agua y la electrónica no son amigos!</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-14">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-14',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 14 — Sensor de suelo y sensor de nivel de agua</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-14',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Coloca el sensor de humedad del suelo (con las puas que se clavan en la tierra) y el sensor de nivel de agua (dentro del depósito).</p>
+          <div class="info">ℹ️ El sensor de nivel solo es impermeable en su zona de detección. No mojes la parte electrónica.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-15">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-15',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 15 — Valla</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-15',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail"><p>Instala la valla de madera alrededor de la granja. También hay una tabla especial que sujeta la bomba de agua en su lugar.</p></div>
+      </div>
+
+      <div class="item" id="item-2-16">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-16',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 16 — Buzzer y módulo LED</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-16',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Instala el buzzer (el que hace sonidos) en el agujero 17 y el LED blanco en el agujero 7.</p>
+          <table class="pin-table">
+            <tr><th>Módulo</th><th>Pin ESP32</th></tr>
+            <tr><td>Buzzer</td><td class="pin">io16</td></tr>
+            <tr><td>LED blanco</td><td class="pin">io27</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-17">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-17',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 17 — Decorar la casa</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-17',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail"><p>¡La parte más divertida! Pega los stickers decorativos en la granja para darle vida. Árboles, animales, el granjero... ¡ponle tu toque personal! 🐑🌳</p></div>
+      </div>
+
+      <div class="item" id="item-2-18">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-18',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 18 — Panel solar</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-18',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Instala el panel solar en el exterior. Convierte la luz del sol (¡o de la lámpara!) en electricidad que enciende un LED amarillo.</p>
+          <div class="tip">💡 ¿Sabías que el panel funciona también con luz artificial? Cuanta más luz recibe, más brilla el LED.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-2-19">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-2-19',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Paso 19 — Instalar el portapilas (6× AA)</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-2-19',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Instala 6 pilas AA en el portapilas y conéctalo al puerto DC de la placa. Las pilas dan la energía extra necesaria para el ventilador y la bomba.</p>
+          <div class="warn">⚠️ Las pilas NO están incluidas en el kit. Necesitas comprar 6 pilas AA por separado.</div>
+          <div class="warn">⚠️ Si las pilas se mojan, apaga todo inmediatamente. ¡Es peligroso!</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       FASE 3 — PROYECTOS DE PROGRAMACIÓN
+  ════════════════════════════════════════════════ -->
+  <div class="phase phase-3" id="phase-3">
+    <div class="phase-header" onclick="togglePhase('phase-3')">
+      <span class="phase-emoji">🚀</span>
+      <div class="phase-title-wrap">
+        <div class="phase-title">Fase 3 — Programar los proyectos</div>
+        <div class="phase-subtitle">12 proyectos de menor a mayor dificultad</div>
+      </div>
+      <span class="phase-badge" id="badge-phase-3">0/12</span>
+      <span class="phase-chevron">▼</span>
+    </div>
+    <div class="phase-body">
+      <div class="phase-complete-banner" id="complete-phase-3">🚀 ¡Fase 3 completada! ¡Eres una programadora increíble! 👩‍💻</div>
+
+      <div class="item" id="item-3-1">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-1',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.1 — Sistema de iluminación 💡</div>
+            <div class="item-code">1.1Blink · 1.2PWM · 1.3Button · 1.4Self-Locking_Button · 1.5Lighting-System</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-1',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Aprende a encender y apagar el LED con el botón. Primero haces parpadear el LED (Blink), luego controlas su brillo con PWM, y finalmente usas el botón para encenderlo y apagarlo.</p>
+          <ul>
+            <li><strong>1.1Blink</strong>: el LED parpadea solo, como un corazón</li>
+            <li><strong>1.2PWM</strong>: el LED se pone más brillante y más oscuro poco a poco</li>
+            <li><strong>1.3Button</strong>: lee si el botón está pulsado o no</li>
+            <li><strong>1.5Lighting-System</strong>: pulsa el botón para encender/apagar el LED</li>
+          </ul>
+          <div class="info">ℹ️ LED en pin <strong>io27</strong> · Botón en pin <strong>io5</strong></div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-2">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-2',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.2 — Control por luz ☀️</div>
+            <div class="item-code">2.1Photocell-sensor · 2.2Light-Control-System</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-2',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>La fotorresistencia mide la luz del ambiente. Si hay poca luz (de noche), el LED se enciende automáticamente. Si hay mucha luz (de día), el LED se apaga.</p>
+          <div class="info">ℹ️ Fotorresistencia en pin <strong>io34</strong> · Umbral: 800 (mayor = día, menor = noche)</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-3">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-3',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.3 — Sistema de alarma 🚨</div>
+            <div class="item-code">3.1PIR-Motion-Sensor · 3.2Passive-Buzzer · 3.3Buzzer-Tone · 3.4Buzzer-Music · 3.5Alarm-System</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-3',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Si el sensor PIR detecta movimiento, el buzzer suena y el LED parpadea para avisar de una intrusión.</p>
+          <ul>
+            <li><strong>3.1PIR</strong>: detecta si hay alguien cerca</li>
+            <li><strong>3.2 y 3.3</strong>: el buzzer hace distintos sonidos y melodías</li>
+            <li><strong>3.5Alarm-System</strong>: junta el PIR y el buzzer para hacer la alarma completa</li>
+          </ul>
+          <div class="info">ℹ️ PIR en pin <strong>io23</strong> · Buzzer en pin <strong>io16</strong> · Detección hasta 5 metros</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-4">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-4',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.4 — Detección de lluvia 🌧️</div>
+            <div class="item-code">4.1Steam-Sensor · 4.2Rainwater-Detection-System</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-4',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>El sensor de vapor detecta gotas de agua. Cuanta más agua toca, más fuerte suena el buzzer, como si le doliera mojarse.</p>
+          <div class="info">ℹ️ Sensor vapor en pin <strong>io35</strong> · Rango: 0–4095</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-5">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-5',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.5 — Panel solar ⚡</div>
+            <div class="item-code">Sin código — observación</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-5',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Este proyecto no necesita código. Simplemente observa cómo el panel solar convierte la luz en electricidad para encender el LED amarillo. ¡Energía limpia y gratis del sol!</p>
+          <div class="tip">💡 Prueba a taparlo con la mano y verás cómo el LED se va apagando poco a poco.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-6">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-6',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.6 — Alimentación inteligente 🐾</div>
+            <div class="item-code">6.1Servo · 6.2Ultrasonic-Sensor · 6.3Intelligent-Feeding-System</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-6',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>El sensor ultrasónico detecta si un animal se acerca a la cabina (entre 3 y 8 cm). Cuando lo detecta, el servo abre la puerta para que coma. ¡La granja alimenta sola a los animales!</p>
+          <ul>
+            <li>80° = puerta completamente abierta</li>
+            <li>120° = puerta a medias</li>
+            <li>180° = puerta cerrada</li>
+          </ul>
+          <div class="warn">⚠️ No pongas los dedos dentro de la cabina cuando el servo esté en marcha.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-7">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-7',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.7 — Control de temperatura 🌡️</div>
+            <div class="item-code">7.1DHT11 · 7.2LCD1602 · 7.3Motor · 7.4Temperature-Control-System</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-7',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>El sensor DHT11 mide la temperatura y la humedad. La pantalla LCD muestra los valores en tiempo real. Si la temperatura sube de 29°C, el ventilador se pone en marcha solo.</p>
+          <div class="info">ℹ️ DHT11 en pin <strong>io17</strong> · Ventilador en <strong>io18/io19</strong> · Umbral: 29°C</div>
+          <div class="tip">💡 Puedes probar el ventilador acercando las manos calientes al sensor DHT11.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-8">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-8',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.8 — Humedad del suelo 🌱</div>
+            <div class="item-code">8.1Soil-Humidity-Sensor · 8.2Soil-Humidity-Testing-System</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-8',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>El sensor de suelo mide si la tierra está seca o húmeda. La pantalla muestra el valor. Si el suelo está muy seco (valor menor de 200), el buzzer avisa al granjero para regar.</p>
+          <div class="info">ℹ️ Sensor suelo en pin <strong>io32</strong> · Rango: 0–4095</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-9">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-9',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.9 — Nivel de agua 💧</div>
+            <div class="item-code">9.1Water-Level-Sensor · 9.2Water-Level-Testing-System</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-9',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>El sensor de nivel de agua mide cuánta agua queda en el depósito. La pantalla muestra el valor. Si baja de 200, el buzzer avisa que hay poca agua.</p>
+          <div class="info">ℹ️ Sensor agua en pin <strong>io33</strong></div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-10">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-10',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.10 — Riego automático 🚿</div>
+            <div class="item-code">10.1Water-Pump · 10.2Auto-irrigation</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-10',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>La granja riega sola las plantas cuando el suelo está seco. Si el suelo tiene humedad menor de 500 y el agua del depósito está por encima de 1000, la bomba se activa. Si el agua baja de 500, para y avisa.</p>
+          <div class="warn">⚠️ ¡Vigila siempre el agua! No dejes que se derrame fuera de los depósitos.</div>
+          <div class="tip">💡 Puedes pulsar el botón para silenciar la alarma.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-11">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-11',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.11 — Control web por WiFi 🌐</div>
+            <div class="item-code">11.0Connect-ESP32 · 11.1WiFi-HTML-HELLOWORLD · 11.2WiFi-HTML-Smart-Farm</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-11',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>El ESP32 crea su propia página web. Desde el móvil o el ordenador puedes ver los sensores y controlar el LED, el ventilador, la puerta y la bomba.</p>
+          <ul>
+            <li>Cambia <code>your_SSID</code> por el nombre de tu WiFi</li>
+            <li>Cambia <code>your_PASSWORD</code> por la contraseña</li>
+            <li>Sube el código y mira en el Monitor Serie la IP que aparece</li>
+            <li>Escribe esa IP en el navegador del móvil</li>
+          </ul>
+          <div class="warn">⚠️ Necesitas WiFi de 2.4 GHz (no 5G). El móvil debe estar en la misma red que el ESP32.</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-3-12">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-3-12',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap">
+            <div class="item-label">4.12 — Control por app móvil 📱</div>
+            <div class="item-code">12.1APP-Smart-Farm</div>
+          </div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-3-12',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Controla toda la granja desde una app en el móvil. La app muestra temperatura, humedad, luz, lluvia y nivel de agua en tiempo real.</p>
+          <ul>
+            <li>Android: busca <strong>"IOT Farm"</strong> en Google Play</li>
+            <li>iPhone: busca <strong>"IOT Farm"</strong> en App Store</li>
+            <li>Introduce la IP del ESP32 en la esquina superior derecha de la app</li>
+          </ul>
+          <div class="tip">💡 El archivo <code>BuzzerMusic.h</code> debe estar en la misma carpeta que el archivo .ino, ¡no lo muevas!</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       FASE 4 — CONECTAR Y CONTROLAR
+  ════════════════════════════════════════════════ -->
+  <div class="phase phase-4" id="phase-4">
+    <div class="phase-header" onclick="togglePhase('phase-4')">
+      <span class="phase-emoji">📱</span>
+      <div class="phase-title-wrap">
+        <div class="phase-title">Fase 4 — Conectar y controlar</div>
+        <div class="phase-subtitle">WiFi, app móvil y granja funcionando al 100%</div>
+      </div>
+      <span class="phase-badge" id="badge-phase-4">0/7</span>
+      <span class="phase-chevron">▼</span>
+    </div>
+    <div class="phase-body">
+      <div class="phase-complete-banner" id="complete-phase-4">🌱 ¡GRANJA COMPLETADA! ¡Eres una ingeniera increíble! 🏆✨</div>
+
+      <div class="item" id="item-4-1">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-4-1',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Conectar el ESP32 a la red WiFi 2.4 GHz</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-4-1',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Asegúrate de que tu router tiene red WiFi de 2.4 GHz (la mayoría tienen tanto 2.4 GHz como 5 GHz). El ESP32 solo funciona con 2.4 GHz.</p>
+          <div class="tip">💡 Si tu WiFi tiene nombre tipo "MiRed" y "MiRed_5G", elige la que no tiene "5G".</div>
+        </div>
+      </div>
+
+      <div class="item" id="item-4-2">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-4-2',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Subir el código WiFi y anotar la IP del ESP32</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-4-2',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Sube el código <code>11.2WiFi-HTML-Smart-Farm</code> con tu nombre y contraseña de WiFi.</p>
+          <p>Abre el Monitor Serie en Arduino IDE (icono de lupa arriba a la derecha). Espera a que aparezca una dirección IP, algo como <strong>192.168.1.45</strong>. Apúntala.</p>
+        </div>
+      </div>
+
+      <div class="item" id="item-4-3">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-4-3',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Abrir la IP en el navegador del móvil o PC</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-4-3',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Con el móvil conectado a la misma WiFi, abre el navegador (Chrome, Safari...) y escribe la IP que anotaste.</p>
+          <p>Deberías ver una página web con los valores de los sensores y botones para controlar los dispositivos.</p>
+        </div>
+      </div>
+
+      <div class="item" id="item-4-4">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-4-4',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Descargar la app "IOT Farm"</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-4-4',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <ul>
+            <li>Android: busca <strong>"IOT Farm"</strong> en Google Play Store</li>
+            <li>iPhone/iPad: busca <strong>"IOT Farm"</strong> en App Store</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="item" id="item-4-5">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-4-5',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Subir el código de la app y conectar</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-4-5',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Sube el código <code>12.1APP-Smart-Farm</code> al ESP32 (con tu nombre y contraseña de WiFi).</p>
+          <p>Abre la app IOT Farm en el móvil, conectado a la misma WiFi. Introduce la IP del ESP32 en la esquina superior derecha.</p>
+        </div>
+      </div>
+
+      <div class="item" id="item-4-6">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-4-6',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">Controlar todos los dispositivos desde la app</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-4-6',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Desde la app puedes ver en tiempo real y controlar:</p>
+          <ul>
+            <li>🌡️ Temperatura y humedad del aire</li>
+            <li>🌱 Humedad del suelo</li>
+            <li>☀️ Nivel de luz</li>
+            <li>💧 Nivel de agua y lluvia</li>
+            <li>💡 Encender/apagar el LED</li>
+            <li>💨 Encender/apagar el ventilador</li>
+            <li>🐾 Abrir/cerrar la puerta de alimentación</li>
+            <li>🚿 Activar/desactivar la bomba de agua</li>
+            <li>🎵 Reproducir música con el buzzer</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="item" id="item-4-7">
+        <div class="item-header">
+          <div class="item-check-wrap"><div class="item-check" onclick="toggleItem('item-4-7',event)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7l4 4 6-6" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+          <div class="item-label-wrap"><div class="item-label">🏆 ¡Granja inteligente funcionando al 100%!</div></div>
+          <button class="item-toggle-btn" onclick="toggleDetail('item-4-7',event)">▸ Más info</button>
+        </div>
+        <div class="item-detail">
+          <p>Si has llegado hasta aquí, ¡enhorabuena! 🎉 Has montado y programado una granja inteligente real que:</p>
+          <ul>
+            <li>Riega las plantas sola cuando el suelo está seco</li>
+            <li>Alimenta a los animales cuando se acercan</li>
+            <li>Controla la temperatura con el ventilador</li>
+            <li>Detecta intrusos y hace sonar la alarma</li>
+            <li>Se controla desde el móvil por WiFi</li>
+            <li>¡Y funciona con energía solar!</li>
+          </ul>
+          <div class="tip">💡 ¿Qué mejoras se te ocurren? ¿Quizás añadir una cámara? ¿O una pantalla con el tiempo? ¡El límite es tu imaginación!</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">🗑️ Reiniciar todo el progreso</button>
+
+</div><!-- /wrap -->
+
+<script>
+  // ── DATA ──────────────────────────────────────────
+  const PHASES = {
+    'phase-1': { label: '💻 Config', color: '#bfdbfe', text: '#1e3a8a', items: ['item-1-1','item-1-2','item-1-3','item-1-4','item-1-5','item-1-6','item-1-7','item-1-8'] },
+    'phase-2': { label: '🔧 Montaje', color: '#fde68a', text: '#78350f', items: ['item-2-1','item-2-2','item-2-3','item-2-4','item-2-5','item-2-6','item-2-7','item-2-8','item-2-9','item-2-10','item-2-11','item-2-12','item-2-13','item-2-14','item-2-15','item-2-16','item-2-17','item-2-18','item-2-19'] },
+    'phase-3': { label: '🚀 Código', color: '#bbf7d0', text: '#14532d', items: ['item-3-1','item-3-2','item-3-3','item-3-4','item-3-5','item-3-6','item-3-7','item-3-8','item-3-9','item-3-10','item-3-11','item-3-12'] },
+    'phase-4': { label: '📱 Control', color: '#e9d5ff', text: '#4c1d95', items: ['item-4-1','item-4-2','item-4-3','item-4-4','item-4-5','item-4-6','item-4-7'] }
+  };
+
+  const STORAGE_KEY = 'smartfarm-checklist-v1';
+
+  // ── STATE ─────────────────────────────────────────
+  let state = {};
+  function loadState() {
+    try { state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch(e) { state = {}; }
+  }
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  // ── INIT ──────────────────────────────────────────
+  function init() {
+    loadState();
+    // Restore checks
+    Object.keys(state).forEach(id => { if (state[id]) markDone(id, false); });
+    // Build pills
+    buildPills();
+    updateAll();
+    // Open first phase
+    document.getElementById('phase-1').classList.add('open');
+  }
+
+  function buildPills() {
+    const c = document.getElementById('phase-pills');
+    Object.entries(PHASES).forEach(([pid, p]) => {
+      const pill = document.createElement('div');
+      pill.className = 'progress-phase-pill';
+      pill.id = 'pill-' + pid;
+      pill.style.borderColor = p.color;
+      pill.style.color = p.text;
+      pill.style.background = p.color + '33';
+      pill.textContent = p.label + ' 0/' + p.items.length;
+      pill.onclick = () => { togglePhase(pid); document.getElementById(pid).scrollIntoView({behavior:'smooth', block:'start'}); };
+      c.appendChild(pill);
+    });
+  }
+
+  // ── TOGGLE PHASE ──────────────────────────────────
+  function togglePhase(pid) {
+    document.getElementById(pid).classList.toggle('open');
+  }
+
+  // ── TOGGLE ITEM ───────────────────────────────────
+  function toggleItem(id, e) {
+    e.stopPropagation();
+    const item = document.getElementById(id);
+    const wasDone = item.classList.contains('done');
+    if (wasDone) {
+      item.classList.remove('done');
+      state[id] = false;
+    } else {
+      markDone(id, true);
+      state[id] = true;
+    }
+    saveState();
+    updateAll();
+  }
+
+  function markDone(id, animate) {
+    const item = document.getElementById(id);
+    if (!item) return;
+    item.classList.add('done');
+    if (animate) spawnConfetti();
+  }
+
+  // ── TOGGLE DETAIL ─────────────────────────────────
+  function toggleDetail(id, e) {
+    e.stopPropagation();
+    const item = document.getElementById(id);
+    const btn = item.querySelector('.item-toggle-btn');
+    item.classList.toggle('open');
+    btn.textContent = item.classList.contains('open') ? '▾ Menos' : '▸ Más info';
+  }
+
+  // ── UPDATE PROGRESS ───────────────────────────────
+  function updateAll() {
+    let total = 0, done = 0;
+    Object.entries(PHASES).forEach(([pid, p]) => {
+      const pDone = p.items.filter(id => state[id]).length;
+      const pTotal = p.items.length;
+      total += pTotal; done += pDone;
+      // badge
+      document.getElementById('badge-' + pid).textContent = pDone + '/' + pTotal;
+      // pill
+      const pill = document.getElementById('pill-' + pid);
+      if (pill) pill.textContent = p.label + ' ' + pDone + '/' + pTotal;
+      // complete banner
+      const banner = document.getElementById('complete-' + pid);
+      if (banner) banner.classList.toggle('visible', pDone === pTotal);
+    });
+    const pct = total ? Math.round(done / total * 100) : 0;
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('bar').style.width = pct + '%';
+    if (pct === 100) showToast('🏆 ¡GRANJA COMPLETADA! ¡Lo has conseguido!');
+  }
+
+  // ── CONFETTI ──────────────────────────────────────
+  const COLORS = ['#16a34a','#86efac','#fbbf24','#60a5fa','#f472b6','#a78bfa','#fb923c'];
+  function spawnConfetti() {
+    const container = document.getElementById('confetti');
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = (20 + Math.random() * 60) + 'vw';
+      el.style.top = '-20px';
+      el.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+      el.style.animationDelay = (Math.random() * 0.4) + 's';
+      el.style.animationDuration = (1 + Math.random() * 0.8) + 's';
+      el.style.transform = 'rotate(' + (Math.random()*360) + 'deg)';
+      el.style.width = el.style.height = (8 + Math.random() * 8) + 'px';
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2000);
+    }
+  }
+
+  // ── TOAST ─────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── RESET ─────────────────────────────────────────
+  function resetAll() {
+    if (!confirm('¿Seguro que quieres borrar todo el progreso?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = {};
+    document.querySelectorAll('.item').forEach(el => el.classList.remove('done','open'));
+    document.querySelectorAll('.item-toggle-btn').forEach(b => b.textContent = '▸ Más info');
+    document.querySelectorAll('.phase-complete-banner').forEach(b => b.classList.remove('visible'));
+    updateAll();
+  }
+
+  init();
+</script>
+</body>
+</html>
